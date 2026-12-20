@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ settings.brand_name }} {{ settings.brand_subtitle }} — Indumentaria escolar en Hurlingham</title>
+  <meta name="description" content="{{ settings.tagline }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="{{ settings.brand_name }} {{ settings.brand_subtitle }}">
+        <img src="/static/img/logo.svg" alt="{{ settings.brand_name }} {{ settings.brand_subtitle }}" class="brand-logo">
+      </a>
+
+      <nav class="header-nav">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#talles">Guía de talles</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+
+      <button type="button" class="btn btn-primary cart-btn" data-open-cart>
+        Pedido <span class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Hurlingham · Indumentaria escolar</span>
+          <h1>Uniformes escolares hechos para durar todo el año.</h1>
+          <p>{{ settings.tagline }} Elegí el colegio, seleccioná tus talles y enviá tu pedido directo por WhatsApp.</p>
+          <div class="hero-actions">
+            <a href="#catalogo" class="btn btn-brand">Ver catálogo</a>
+            <a href="https://wa.me/{{ settings.phone_raw }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              WhatsApp {{ settings.phone_display }}
+            </a>
+          </div>
+        </div>
+
+        {% if featured_product %}
+        <div class="hero-card">
+          <span class="hero-card-label">Destacado</span>
+          <h2>{{ featured_product.name }}</h2>
+          <p>{{ featured_product.description }}</p>
+          <div class="hero-card-meta">
+            <span>{{ "$%s"|format("{:,.0f}".format(featured_product.price)|replace(",", ".")) }}</span>
+            <a href="#catalogo" class="btn btn-sm btn-primary">Elegir talle</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section" id="catalogo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Catálogo escolar</h2>
+            <p>Filtrá por colegio, categoría o buscá por prenda.</p>
+          </div>
+          <span id="catalog-count" style="font-size:0.86rem;font-weight:600;color:var(--muted);"></span>
+        </div>
+
+        <div class="filters-bar">
+          <div class="filters-top">
+            <input type="search" id="search-filter" class="input" placeholder="Buscar chomba, buzo, pantalón, delantal...">
+            <select id="school-filter" class="select" aria-label="Filtrar por colegio">
+              <option value="todos">Todos los colegios</option>
+              {% for school in schools %}
+              <option value="{{ school }}">{{ school }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="chip-row" role="tablist" aria-label="Categorías">
+            {% for cat in categories %}
+            <button type="button" class="chip {% if cat.id == 'todos' %}active{% endif %}" data-filter-category="{{ cat.id }}">
+              {{ cat.label }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="products-grid" id="products-grid">
+          {% for product in products %}
+          {% set avail = product.availability or 'en_stock' %}
+          <article
+            class="product-card"
+            data-id="{{ product.id }}"
+            data-name="{{ product.name }}"
+            data-school="{{ product.school or 'General / Sin escudo' }}"
+            data-category="{{ product.category }}"
+            data-price="{{ product.price }}"
+            data-search="{{ product.name }} {{ product.school }} {{ product.category_label }} {{ product.description }} {{ product.fabric }}"
+          >
+            <div class="product-media">
+              {% if product.image %}
+              <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+              <div class="media-placeholder">
+                <strong>{{ settings.brand_name }}</strong>
+                <span>{{ product.category_label }}</span>
+              </div>
+              {% endif %}
+
+              <div class="card-badges">
+                {% if product.badge %}
+                <span class="pill pill-brand">{{ product.badge }}</span>
+                {% else %}
+                <span></span>
+                {% endif %}
+
+                {% if avail == 'en_stock' %}
+                <span class="pill pill-ok">{{ availability_labels[avail] }}</span>
+                {% elif avail == 'a_pedido' %}
+                <span class="pill pill-warn">{{ availability_labels[avail] }}</span>
+                {% else %}
+                <span class="pill pill-err">{{ availability_labels.get(avail, 'Sin stock') }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div class="product-meta">
+                <span>{{ product.school or 'General' }}</span>
+                <span>{{ product.category_label }}</span>
+              </div>
+              <h3 class="product-title">{{ product.name }}</h3>
+              <p class="product-desc">{{ product.description }}</p>
+              {% if product.fabric %}
+              <div class="product-fabric"><strong>Tela:</strong> {{ product.fabric }}</div>
+              {% endif %}
+
+              <div class="size-picker">
+                <div class="size-picker-label">
+                  <span>Seleccioná talle</span>
+                  <span class="size-error">Elegí un talle</span>
+                </div>
+                <div class="size-grid">
+                  {% for size in product.sizes or ['Único'] %}
+                  <button type="button" class="size-btn" data-size="{{ size }}">{{ size }}</button>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="product-footer">
+                <span class="price">{{ "$%s"|format("{:,.0f}".format(product.price)|replace(",", ".")) }}</span>
+                {% if avail != 'sin_stock' %}
+                <button type="button" class="btn btn-primary btn-sm add-to-cart-btn">Agregar</button>
+                {% else %}
+                <button type="button" class="btn btn-outline btn-sm" disabled>Sin stock</button>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+
+          <div class="empty-state" id="empty-state" style="display:none;">
+            No encontramos prendas con esos filtros. Probá cambiar de colegio o categoría.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="talles" style="padding-top:0.5rem;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Guía orientativa de talles</h2>
+            <p>Medidas aproximadas en centímetros. Si dudás entre dos talles, te asesoramos por WhatsApp.</p>
+          </div>
+        </div>
+
+        <div class="guide-card">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Talle</th>
+                <th>Edad sugerida</th>
+                <th>Contorno pecho / tórax</th>
+                <th>Largo aprox. (chomba / buzo)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>6</strong></td><td>5 - 6 años</td><td>72 cm</td><td>47 cm</td></tr>
+              <tr><td><strong>8</strong></td><td>7 - 8 años</td><td>78 cm</td><td>51 cm</td></tr>
+              <tr><td><strong>10</strong></td><td>9 - 10 años</td><td>84 cm</td><td>55 cm</td></tr>
+              <tr><td><strong>12</strong></td><td>11 - 12 años</td><td>90 cm</td><td>59 cm</td></tr>
+              <tr><td><strong>14</strong></td><td>13 - 14 años</td><td>94 cm</td><td>63 cm</td></tr>
+              <tr><td><strong>16</strong></td><td>15 - 16 años</td><td>98 cm</td><td>66 cm</td></tr>
+              <tr><td><strong>S / M / L / XL</strong></td><td>Juvenil / Adulto</td><td>100 - 118 cm</td><td>68 - 76 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contacto">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="/static/img/logo.svg" alt="{{ settings.brand_name }} {{ settings.brand_subtitle }}" style="height:38px;margin-bottom:0.85rem;">
+          <p>{{ settings.tagline }}</p>
+        </div>
+
+        <div>
+          <h4>Contacto y horarios</h4>
+          <ul class="footer-list">
+            <li>WhatsApp: <a href="https://wa.me/{{ settings.phone_raw }}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">{{ settings.phone_display }}</a></li>
+            <li>{{ settings.address }}</li>
+            <li>{{ settings.hours }}</li>
+            {% if settings.instagram_url %}
+            <li>Instagram: <a href="{{ settings.instagram_url }}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@{{ settings.instagram }}</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div>
+          <h4>Medios de pago</h4>
+          <ul class="footer-list">
+            {% for method in settings.payment_methods %}
+            <li>{{ method }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© {{ settings.brand_name }} {{ settings.brand_subtitle }} · {{ settings.location }}</span>
+        <a href="/admin" style="color:#bfb8bd;">Acceso administración</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating mobile cart bar -->
+  <div class="floating-cart" id="floating-cart">
+    <div class="floating-cart-info">
+      <strong id="floating-cart-summary">0 prendas en el pedido</strong>
+      <span id="floating-cart-total">$0</span>
+    </div>
+    <button type="button" class="btn btn-brand btn-sm" data-open-cart>Ver pedido</button>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="backdrop" id="cart-backdrop" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3 id="cart-title">Tu pedido</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="close-cart">Cerrar</button>
+      </div>
+
+      <div class="drawer-body">
+        <div id="cart-items"></div>
+
+        <div class="form-grid" style="border-top:1px solid var(--border);padding-top:1rem;">
+          <div class="field">
+            <label for="cust-name">Tu nombre</label>
+            <input type="text" id="cust-name" class="input" placeholder="Ej: Lucía Fernández">
+          </div>
+          <div class="field">
+            <label for="cust-delivery">Modalidad</label>
+            <select id="cust-delivery" class="select">
+              <option value="Retiro en Hurlingham">Retiro en Hurlingham</option>
+              <option value="Envío a domicilio (a coordinar)">Envío a domicilio (a coordinar)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cust-address">Zona / Dirección (opcional)</label>
+            <input type="text" id="cust-address" class="input" placeholder="Ej: Hurlingham centro, Villa Tesei">
+          </div>
+          <div class="field">
+            <label for="cust-notes">Aclaraciones (opcional)</label>
+            <textarea id="cust-notes" class="textarea" rows="2" placeholder="Ej: Escudo bordado, color, cambio de talle..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="total-row">
+          <span>Total estimado</span>
+          <span id="cart-total">$0</span>
+        </div>
+        <button type="button" class="btn btn-wa" id="send-wa-btn" style="width:100%;padding:0.8rem;">
+          Enviar pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

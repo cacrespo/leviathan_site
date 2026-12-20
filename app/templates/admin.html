@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración — {{ settings.brand_name }} {{ settings.brand_subtitle }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/admin" class="brand-link">
+        <img src="/static/img/logo.svg" alt="{{ settings.brand_name }}" class="brand-logo">
+      </a>
+      <div style="display:flex;gap:0.5rem;">
+        <a href="/" class="btn btn-outline btn-sm">Ver sitio</a>
+        <a href="/admin/logout" class="btn btn-primary btn-sm">Salir</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-shell">
+    {% if saved %}
+    <div class="alert alert-ok">Prenda guardada correctamente.</div>
+    {% endif %}
+    {% if deleted %}
+    <div class="alert alert-ok">Prenda eliminada del catálogo.</div>
+    {% endif %}
+    {% if settings_saved %}
+    <div class="alert alert-ok">Configuración actualizada.</div>
+    {% endif %}
+
+    <!-- Alta / Edición -->
+    <div class="admin-card" id="product-form-card">
+      <h2 id="form-heading">Nueva prenda</h2>
+      <form method="post" action="/admin/products/save" enctype="multipart/form-data" class="form-grid" id="product-form">
+        <input type="hidden" name="id" id="prod-id">
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="prod-name">Nombre de la prenda *</label>
+            <input type="text" id="prod-name" name="name" class="input" required placeholder="Ej: Chomba Piqué Blanca">
+          </div>
+          <div class="field">
+            <label for="prod-school">Colegio / Línea</label>
+            <input type="text" id="prod-school" name="school" class="input" list="schools-list" value="General / Sin escudo">
+            <datalist id="schools-list">
+              {% for school in schools %}
+              <option value="{{ school }}"></option>
+              {% endfor %}
+            </datalist>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="prod-category">Categoría *</label>
+            <select id="prod-category" name="category" class="select">
+              {% for key, label in categories.items() %}
+              <option value="{{ key }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-price">Precio (ARS) *</label>
+            <input type="number" step="1" min="0" id="prod-price" name="price" class="input" required>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="prod-sizes">Talles (separados por coma)</label>
+            <input type="text" id="prod-sizes" name="sizes" class="input" value="6, 8, 10, 12, 14, 16">
+          </div>
+          <div class="field">
+            <label for="prod-availability">Disponibilidad</label>
+            <select id="prod-availability" name="availability" class="select">
+              {% for key, label in availability_labels.items() %}
+              <option value="{{ key }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="prod-fabric">Tela / Material (opcional)</label>
+            <input type="text" id="prod-fabric" name="fabric" class="input" placeholder="Ej: Piqué 100% algodón">
+          </div>
+          <div class="field">
+            <label for="prod-badge">Etiqueta destacada (opcional)</label>
+            <input type="text" id="prod-badge" name="badge" class="input" placeholder="Ej: Nueva, Más pedida, Invierno">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="prod-desc">Descripción *</label>
+          <textarea id="prod-desc" name="description" class="textarea" rows="2" required></textarea>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="prod-image-file">Subir foto (JPG/PNG/WEBP)</label>
+            <input type="file" id="prod-image-file" name="image_file" class="input" accept="image/*">
+          </div>
+          <div class="field">
+            <label for="prod-image-url">O URL de imagen</label>
+            <input type="text" id="prod-image-url" name="image_url" class="input" placeholder="https://...">
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;font-weight:600;">
+          <input type="checkbox" id="prod-featured" name="is_featured" value="true">
+          Destacar esta prenda en la portada
+        </label>
+
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-brand">Guardar prenda</button>
+          <button type="button" class="btn btn-outline" id="reset-form-btn">Limpiar / Nueva</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Listado -->
+    <div class="admin-card">
+      <h2>Prendas cargadas ({{ products|length }})</h2>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Prenda</th>
+              <th>Colegio</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Talles</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td>
+                <strong>{{ p.name }}</strong>
+                {% if p.is_featured %}<span class="pill pill-brand" style="margin-left:0.3rem;">Portada</span>{% endif %}
+                <div style="font-size:0.78rem;color:var(--muted);">{{ p.category_label }}</div>
+              </td>
+              <td>{{ p.school }}</td>
+              <td><strong>{{ "$%s"|format("{:,.0f}".format(p.price)|replace(",", ".")) }}</strong></td>
+              <td>{{ availability_labels.get(p.availability, 'En stock') }}</td>
+              <td style="font-size:0.8rem;color:var(--muted);">{{ (p.sizes or [])|join(', ') }}</td>
+              <td>
+                <div style="display:flex;gap:0.4rem;">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm edit-product-btn"
+                    data-product='{{ p|tojson }}'
+                  >Editar</button>
+                  <form method="post" action="/admin/products/delete/{{ p.id }}" onsubmit="return confirm('¿Eliminar esta prenda?');">
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:var(--brand);">Eliminar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Configuración -->
+    <div class="admin-card" id="config-section">
+      <h2>Datos del negocio y WhatsApp</h2>
+      <form method="post" action="/admin/settings/save" class="form-grid">
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="st-phone-display">Teléfono visible</label>
+            <input type="text" id="st-phone-display" name="phone_display" class="input" value="{{ settings.phone_display }}" required>
+          </div>
+          <div class="field">
+            <label for="st-phone-raw">WhatsApp (solo números, con 549)</label>
+            <input type="text" id="st-phone-raw" name="phone_raw" class="input" value="{{ settings.phone_raw }}" required>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="field">
+            <label for="st-address">Dirección / Punto de retiro</label>
+            <input type="text" id="st-address" name="address" class="input" value="{{ settings.address }}">
+          </div>
+          <div class="field">
+            <label for="st-hours">Horarios de atención</label>
+            <input type="text" id="st-hours" name="hours" class="input" value="{{ settings.hours }}">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="st-ig">Instagram (usuario sin @)</label>
+          <input type="text" id="st-ig" name="instagram" class="input" value="{{ settings.instagram }}" placeholder="leviathan.indumentaria">
+        </div>
+
+        <div class="field">
+          <label for="st-greeting">Saludo inicial de WhatsApp</label>
+          <input type="text" id="st-greeting" name="whatsapp_greeting" class="input" value="{{ settings.whatsapp_greeting }}" required>
+        </div>
+
+        <div class="field">
+          <label for="st-footer">Cierre del mensaje de WhatsApp</label>
+          <input type="text" id="st-footer" name="whatsapp_footer" class="input" value="{{ settings.whatsapp_footer }}" required>
+        </div>
+
+        <div class="field">
+          <label for="st-schools">Colegios / líneas (uno por línea)</label>
+          <textarea id="st-schools" name="schools_text" class="textarea" rows="4">{{ (settings.schools or [])|join('\n') }}</textarea>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary">Guardar configuración</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("product-form");
+    const heading = document.getElementById("form-heading");
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-school").value = "General / Sin escudo";
+      document.getElementById("prod-sizes").value = "6, 8, 10, 12, 14, 16";
+      heading.textContent = "Nueva prenda";
+    }
+
+    document.getElementById("reset-form-btn").addEventListener("click", resetForm);
+
+    document.querySelectorAll(".edit-product-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = JSON.parse(btn.dataset.product);
+        document.getElementById("prod-id").value = p.id || "";
+        document.getElementById("prod-name").value = p.name || "";
+        document.getElementById("prod-school").value = p.school || "General / Sin escudo";
+        document.getElementById("prod-category").value = p.category || "chombas";
+        document.getElementById("prod-price").value = p.price || 0;
+        document.getElementById("prod-sizes").value = (p.sizes || []).join(", ");
+        document.getElementById("prod-availability").value = p.availability || "en_stock";
+        document.getElementById("prod-fabric").value = p.fabric || "";
+        document.getElementById("prod-badge").value = p.badge || "";
+        document.getElementById("prod-desc").value = p.description || "";
+        document.getElementById("prod-image-url").value = p.image || "";
+        document.getElementById("prod-featured").checked = Boolean(p.is_featured);
+        heading.textContent = `Editando: ${p.name}`;
+        document.getElementById("product-form-card").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>

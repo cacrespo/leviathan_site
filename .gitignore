@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.env
+*.env
+*.log
+.pytest_cache/
+.ruff_cache/
+
+# Uploads persistidos en servidor
+app/static/img/uploads/*
+!app/static/img/uploads/.gitkeep
+
+.worktrees/

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.github/
+.env
+tests/
+.pytest_cache/
+.ruff_cache/
+etiqueta_01.jpeg
+etiqueta_02.jpeg
+movil.jpeg

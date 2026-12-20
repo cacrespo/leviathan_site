@@ -1,0 +1,24 @@
+{
+  "brand_name": "Leviathán",
+  "brand_subtitle": "Indumentaria",
+  "tagline": "Uniformes escolares confeccionados para durar todo el año lectivo en Hurlingham.",
+  "phone_display": "011 5037-2248",
+  "phone_raw": "5491150372248",
+  "location": "Hurlingham, Buenos Aires",
+  "address": "Consultar punto de retiro en Hurlingham",
+  "hours": "Lunes a viernes 9:00 a 19:00 · Sábados 9:30 a 13:00",
+  "instagram": "",
+  "instagram_url": "",
+  "whatsapp_greeting": "Hola Leviathán Indumentaria! Te escribo desde la web para consultar/pedir estas prendas:",
+  "whatsapp_footer": "¿Me confirmás disponibilidad y cómo coordinamos el pago y retiro? ¡Gracias!",
+  "payment_methods": [
+    "Efectivo",
+    "Transferencia bancaria",
+    "Mercado Pago"
+  ],
+  "schools": [
+    "General / Sin escudo",
+    "Colegio Ejemplo Norte",
+    "Colegio Ejemplo Sur"
+  ]
+}

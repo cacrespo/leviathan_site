@@ -1,0 +1,13 @@
+services:
+  web:
+    image: ghcr.io/cacrespo/leviathan_site:latest
+    build: .
+    ports:
+      - "${PORT:-8084}:8000"
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-leviathan2026}
+      - SECRET_KEY=${SECRET_KEY:-leviathan-change-this-secret-in-prod}
+    volumes:
+      - ./app/data:/app/app/data
+      - ./app/static/img/uploads:/app/app/static/img/uploads
+    restart: unless-stopped

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar — Admin {{ settings.brand_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;">
+  <div class="admin-card" style="width:100%;max-width:390px;margin:0;">
+    <div style="text-align:center;margin-bottom:1.25rem;">
+      <img src="/static/img/logo.svg" alt="{{ settings.brand_name }}" style="height:40px;margin:0 auto 0.75rem;">
+      <h2 style="margin:0;">Panel de administración</h2>
+      <p style="margin:0.25rem 0 0;color:var(--muted);font-size:0.88rem;">Ingresá la clave para gestionar prendas, precios y stock.</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-err">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/admin/login" class="form-grid">
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" class="input" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Ingresar</button>
+      <a href="/" class="btn btn-outline" style="width:100%;">Volver al catálogo</a>
+    </form>
+  </div>
+</body>
+</html>
