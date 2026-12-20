@@ -14,4 +14,12 @@ __pycache__/
 app/static/img/uploads/*
 !app/static/img/uploads/.gitkeep
 
+# Fotos y capturas locales de referencia (no versionar)
+/*.jpeg
+/*.jpg
+/*.png
+/*.webp
+etiqueta_*.jpeg
+movil.jpeg
+
 .worktrees/
