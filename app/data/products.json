@@ -47,7 +47,7 @@
   {
     "id": "campera-escolar-bordada",
     "name": "Campera con Cierre y Capucha",
-    "school": "Colegio Ejemplo Norte",
+    "school": "Mariano Moreno",
     "category": "buzos",
     "category_label": "Buzos y Camperas",
     "price": 36000,
@@ -62,7 +62,7 @@
   {
     "id": "delantal-pintor-jardin",
     "name": "Pintor de Jardín Cuadrillé",
-    "school": "Colegio Ejemplo Sur",
+    "school": "Sagrado Corazón de Jesús",
     "category": "delantales",
     "category_label": "Delantales y Pintores",
     "price": 16500,
