@@ -35,6 +35,12 @@ AVAILABILITY_LABELS = {
     "sin_stock": "Sin stock",
 }
 
+USAGE_LABELS = {
+    "diario": "Diario / Formal",
+    "ed_fisica": "Ed. Física",
+    "jardin": "Jardín",
+}
+
 
 def get_admin_token() -> str:
     return hashlib.sha256(f"{ADMIN_PASSWORD}-{SECRET_KEY}".encode()).hexdigest()
@@ -127,6 +133,9 @@ def home(request: Request):
     categories = [{"id": "todos", "label": "Todo"}] + [
         {"id": key, "label": label} for key, label in CATEGORY_LABELS.items()
     ]
+    usages = [{"id": "todos", "label": "Todos los usos"}] + [
+        {"id": key, "label": label} for key, label in USAGE_LABELS.items()
+    ]
     featured_product = next((p for p in products if p.get("is_featured")), None)
     if not featured_product and products:
         featured_product = products[0]
@@ -139,19 +148,27 @@ def home(request: Request):
             "products": products,
             "featured_product": featured_product,
             "categories": categories,
+            "usages": usages,
             "schools": schools,
             "availability_labels": AVAILABILITY_LABELS,
+            "usage_labels": USAGE_LABELS,
         },
     )
 
 
 @app.get("/api/products")
-def get_products(category: str | None = None, school: str | None = None):
+def get_products(
+    category: str | None = None,
+    school: str | None = None,
+    usage: str | None = None,
+):
     products = load_products()
     if category and category != "todos":
         products = [p for p in products if p.get("category") == category]
     if school and school != "todos":
         products = [p for p in products if (p.get("school") or "").strip() == school.strip()]
+    if usage and usage != "todos":
+        products = [p for p in products if (p.get("usage") or "diario") == usage]
     return products
 
 
@@ -307,6 +324,7 @@ def admin_dashboard(request: Request):
             "settings": settings,
             "categories": CATEGORY_LABELS,
             "availability_labels": AVAILABILITY_LABELS,
+            "usage_labels": USAGE_LABELS,
             "schools": get_available_schools(products, settings),
             "saved": request.query_params.get("saved") == "1",
             "deleted": request.query_params.get("deleted") == "1",
@@ -360,6 +378,7 @@ async def admin_save_product(
     name: str = Form(...),
     school: str = Form("General / Sin escudo"),
     category: str = Form(...),
+    usage: str = Form("diario"),
     price: float = Form(...),
     sizes: str = Form("6, 8, 10, 12, 14, 16"),
     availability: str = Form("en_stock"),
@@ -400,6 +419,7 @@ async def admin_save_product(
 
     category_clean = category if category in CATEGORY_LABELS else "chombas"
     category_label = CATEGORY_LABELS[category_clean]
+    usage_clean = usage if usage in USAGE_LABELS else "diario"
     availability_clean = availability if availability in AVAILABILITY_LABELS else "en_stock"
     is_feat_bool = is_featured in ("true", "1", "on")
 
@@ -412,6 +432,7 @@ async def admin_save_product(
         "school": school.strip() or "General / Sin escudo",
         "category": category_clean,
         "category_label": category_label,
+        "usage": usage_clean,
         "price": max(0.0, float(price)),
         "sizes": parse_sizes(sizes),
         "availability": availability_clean,

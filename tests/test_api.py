@@ -28,6 +28,16 @@ def test_products_endpoint_and_filters():
     assert res_cat.status_code == 200
     assert all(p["category"] == "chombas" for p in res_cat.json())
 
+    res_usage = client.get("/api/products?usage=ed_fisica")
+    assert res_usage.status_code == 200
+    assert len(res_usage.json()) >= 1
+    assert all(p["usage"] == "ed_fisica" for p in res_usage.json())
+
+    res_school = client.get("/api/products?school=Lincoln")
+    assert res_school.status_code == 200
+    assert len(res_school.json()) >= 1
+    assert all(p["school"] == "Lincoln" for p in res_school.json())
+
 
 def test_product_not_found():
     res = client.get("/api/products/no-existe-esta-prenda")

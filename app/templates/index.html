@@ -69,12 +69,21 @@
         </div>
 
         <div class="filters-bar">
+          <div>
+            <span class="filters-label">Elegí el colegio</span>
+            <div class="chip-row" role="tablist" aria-label="Colegios">
+              <button type="button" class="chip school-chip active" data-filter-school="todos">Todos los colegios</button>
+              {% for school in schools %}
+              <button type="button" class="chip school-chip" data-filter-school="{{ school }}">{{ school }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
           <div class="filters-top">
             <input type="search" id="search-filter" class="input" placeholder="Buscar chomba, buzo, pantalón, delantal...">
-            <select id="school-filter" class="select" aria-label="Filtrar por colegio">
-              <option value="todos">Todos los colegios</option>
-              {% for school in schools %}
-              <option value="{{ school }}">{{ school }}</option>
+            <select id="usage-filter" class="select" aria-label="Filtrar por uso o nivel">
+              {% for u in usages %}
+              <option value="{{ u.id }}">{{ u.label }}</option>
               {% endfor %}
             </select>
           </div>
@@ -91,14 +100,16 @@
         <div class="products-grid" id="products-grid">
           {% for product in products %}
           {% set avail = product.availability or 'en_stock' %}
+          {% set usage = product.usage or 'diario' %}
           <article
             class="product-card"
             data-id="{{ product.id }}"
             data-name="{{ product.name }}"
             data-school="{{ product.school or 'General / Sin escudo' }}"
             data-category="{{ product.category }}"
+            data-usage="{{ usage }}"
             data-price="{{ product.price }}"
-            data-search="{{ product.name }} {{ product.school }} {{ product.category_label }} {{ product.description }} {{ product.fabric }}"
+            data-search="{{ product.name }} {{ product.school }} {{ product.category_label }} {{ usage_labels.get(usage, '') }} {{ product.description }} {{ product.fabric }}"
           >
             <div class="product-media">
               {% if product.image %}
@@ -130,7 +141,7 @@
             <div class="product-body">
               <div class="product-meta">
                 <span>{{ product.school or 'General' }}</span>
-                <span>{{ product.category_label }}</span>
+                <span>{{ usage_labels.get(usage, 'Diario / Formal') }}</span>
               </div>
               <h3 class="product-title">{{ product.name }}</h3>
               <p class="product-desc">{{ product.description }}</p>

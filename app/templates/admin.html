@@ -62,15 +62,19 @@
             </select>
           </div>
           <div class="field">
-            <label for="prod-price">Precio (ARS) *</label>
-            <input type="number" step="1" min="0" id="prod-price" name="price" class="input" required>
+            <label for="prod-usage">Uso / Nivel</label>
+            <select id="prod-usage" name="usage" class="select">
+              {% for key, label in usage_labels.items() %}
+              <option value="{{ key }}">{{ label }}</option>
+              {% endfor %}
+            </select>
           </div>
         </div>
 
         <div class="admin-grid-2">
           <div class="field">
-            <label for="prod-sizes">Talles (separados por coma)</label>
-            <input type="text" id="prod-sizes" name="sizes" class="input" value="6, 8, 10, 12, 14, 16">
+            <label for="prod-price">Precio (ARS) *</label>
+            <input type="number" step="1" min="0" id="prod-price" name="price" class="input" required>
           </div>
           <div class="field">
             <label for="prod-availability">Disponibilidad</label>
@@ -80,6 +84,11 @@
               {% endfor %}
             </select>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="prod-sizes">Talles (separados por coma)</label>
+          <input type="text" id="prod-sizes" name="sizes" class="input" value="6, 8, 10, 12, 14, 16">
         </div>
 
         <div class="admin-grid-2">
@@ -142,7 +151,7 @@
               <td>
                 <strong>{{ p.name }}</strong>
                 {% if p.is_featured %}<span class="pill pill-brand" style="margin-left:0.3rem;">Portada</span>{% endif %}
-                <div style="font-size:0.78rem;color:var(--muted);">{{ p.category_label }}</div>
+                <div style="font-size:0.78rem;color:var(--muted);">{{ p.category_label }} · {{ usage_labels.get(p.usage, 'Diario / Formal') }}</div>
               </td>
               <td>{{ p.school }}</td>
               <td><strong>{{ "$%s"|format("{:,.0f}".format(p.price)|replace(",", ".")) }}</strong></td>
@@ -241,6 +250,7 @@
         document.getElementById("prod-name").value = p.name || "";
         document.getElementById("prod-school").value = p.school || "General / Sin escudo";
         document.getElementById("prod-category").value = p.category || "chombas";
+        document.getElementById("prod-usage").value = p.usage || "diario";
         document.getElementById("prod-price").value = p.price || 0;
         document.getElementById("prod-sizes").value = (p.sizes || []).join(", ");
         document.getElementById("prod-availability").value = p.availability || "en_stock";

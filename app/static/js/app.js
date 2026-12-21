@@ -3,6 +3,7 @@
   let cart = loadCart();
   let activeCategory = "todos";
   let activeSchool = "todos";
+  let activeUsage = "todos";
   let searchQuery = "";
 
   function loadCart() {
@@ -40,13 +41,15 @@
     cards.forEach((card) => {
       const cat = card.dataset.category || "";
       const school = card.dataset.school || "";
+      const usage = card.dataset.usage || "diario";
       const text = (card.dataset.search || "").toLowerCase();
 
       const matchCat = activeCategory === "todos" || cat === activeCategory;
       const matchSchool = activeSchool === "todos" || school === activeSchool;
+      const matchUsage = activeUsage === "todos" || usage === activeUsage;
       const matchSearch = !q || text.includes(q);
 
-      const show = matchCat && matchSchool && matchSearch;
+      const show = matchCat && matchSchool && matchUsage && matchSearch;
       card.style.display = show ? "flex" : "none";
       if (show) visibleCount += 1;
     });
@@ -71,10 +74,21 @@
     });
   });
 
-  const schoolSelect = document.getElementById("school-filter");
-  if (schoolSelect) {
-    schoolSelect.addEventListener("change", () => {
-      activeSchool = schoolSelect.value;
+  document.querySelectorAll("[data-filter-school]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document
+        .querySelectorAll("[data-filter-school]")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeSchool = btn.dataset.filterSchool;
+      applyFilters();
+    });
+  });
+
+  const usageSelect = document.getElementById("usage-filter");
+  if (usageSelect) {
+    usageSelect.addEventListener("change", () => {
+      activeUsage = usageSelect.value;
       applyFilters();
     });
   }
