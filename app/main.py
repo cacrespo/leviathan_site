@@ -257,6 +257,11 @@ def create_whatsapp_link(order: OrderRequest):
     }
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RedirectResponse("/static/img/favicon.svg", status_code=307)
+
+
 @app.get("/health")
 def health_check():
     return {"status": "ok", "app": "Leviathán Indumentaria", "version": "1.0.0"}
