@@ -1,6 +1,7 @@
 services:
   web:
     image: ghcr.io/cacrespo/leviathan_site:latest
+    container_name: leviathan_web
     build: .
     ports:
       - "${PORT:-8084}:8000"
@@ -11,3 +12,5 @@ services:
       - ./app/data:/app/app/data
       - ./app/static/img/uploads:/app/app/static/img/uploads
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
