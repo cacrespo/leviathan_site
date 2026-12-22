@@ -4,7 +4,6 @@
   let activeCategory = "todos";
   let activeSchool = "todos";
   let activeUsage = "todos";
-  let searchQuery = "";
 
   function loadCart() {
     try {
@@ -36,20 +35,17 @@
   function applyFilters() {
     const cards = document.querySelectorAll(".product-card");
     let visibleCount = 0;
-    const q = searchQuery.trim().toLowerCase();
 
     cards.forEach((card) => {
       const cat = card.dataset.category || "";
       const school = card.dataset.school || "";
       const usage = card.dataset.usage || "diario";
-      const text = (card.dataset.search || "").toLowerCase();
 
       const matchCat = activeCategory === "todos" || cat === activeCategory;
       const matchSchool = activeSchool === "todos" || school === activeSchool;
       const matchUsage = activeUsage === "todos" || usage === activeUsage;
-      const matchSearch = !q || text.includes(q);
 
-      const show = matchCat && matchSchool && matchUsage && matchSearch;
+      const show = matchCat && matchSchool && matchUsage;
       card.style.display = show ? "flex" : "none";
       if (show) visibleCount += 1;
     });
@@ -89,14 +85,6 @@
   if (usageSelect) {
     usageSelect.addEventListener("change", () => {
       activeUsage = usageSelect.value;
-      applyFilters();
-    });
-  }
-
-  const searchInput = document.getElementById("search-filter");
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
       applyFilters();
     });
   }
@@ -307,30 +295,38 @@
     document.body.style.overflow = "";
   }
 
-  document.querySelectorAll("[data-open-size-chart]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!chartBackdrop || !chartTable) return;
-      try {
-        const chart = JSON.parse(btn.dataset.sizeChart || "{}");
-        const headers = chart.headers || [];
-        const rows = chart.rows || [];
-        if (chartSubtitle) chartSubtitle.textContent = btn.dataset.productName || "";
-        const thead = `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
-        const tbody = `<tbody>${rows
-          .map(
-            (r) =>
-              `<tr>${r
-                .map((cell, i) => `<td>${i === 0 ? `<strong>${escapeHtml(cell)}</strong>` : escapeHtml(cell)}</td>`)
-                .join("")}</tr>`
-          )
-          .join("")}</tbody>`;
-        chartTable.innerHTML = thead + tbody;
-        chartBackdrop.classList.add("open");
-        document.body.style.overflow = "hidden";
-      } catch {
-        // Ignore malformed chart payloads
-      }
-    });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-open-size-chart]");
+    if (!btn) return;
+    if (!chartBackdrop || !chartTable) return;
+    try {
+      const chart = JSON.parse(btn.getAttribute("data-size-chart") || "{}");
+      const headers = chart.headers || [];
+      const rows = chart.rows || [];
+      if (!headers.length || !rows.length) return;
+      if (chartSubtitle) chartSubtitle.textContent = btn.getAttribute("data-product-name") || "";
+      const thead = `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${rows
+        .map(
+          (r) =>
+            `<tr>${r
+              .map((cell, i) => `<td>${i === 0 ? `<strong>${escapeHtml(cell)}</strong>` : escapeHtml(cell)}</td>`)
+              .join("")}</tr>`
+        )
+        .join("")}</tbody>`;
+      chartTable.innerHTML = thead + tbody;
+      chartBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+    } catch (err) {
+      console.error("No se pudo abrir la tabla de talles:", err);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeSizeChart();
+      closeCart();
+    }
   });
 
   if (chartClose) chartClose.addEventListener("click", closeSizeChart);

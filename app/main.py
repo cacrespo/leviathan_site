@@ -61,6 +61,18 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
+def get_asset_version() -> str:
+    mtimes = []
+    for rel in ("static/css/style.css", "static/js/app.js"):
+        p = BASE_DIR / rel
+        if p.exists():
+            mtimes.append(int(p.stat().st_mtime))
+    return str(max(mtimes)) if mtimes else "1"
+
+
+templates.env.globals["asset_version"] = get_asset_version
+
+
 def load_settings() -> dict:
     data_path = BASE_DIR / "data" / "settings.json"
     defaults = {

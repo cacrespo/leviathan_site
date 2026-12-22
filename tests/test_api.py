@@ -11,11 +11,15 @@ def test_home_ok():
     assert "Leviathán" in res.text
     assert "Uniformes hechos para durar todo el año." in res.text
     assert (
-        "Elegí el colegio, seleccioná el talle y enviá tu pedido directo por WhatsApp." in res.text
+        "Elegí el colegio, seleccioná la prenda, el talle y enviá tu pedido directo por WhatsApp."
+        in res.text
     )
     assert "Tabla de talles" in res.text
     assert "011 5037-2248" in res.text
     assert "WhatsApp 011 5037-2248" not in res.text
+    assert "header-nav" not in res.text
+    assert "search-filter" not in res.text
+    assert "/static/js/app.js?v=" in res.text
 
 
 def test_parse_size_chart():

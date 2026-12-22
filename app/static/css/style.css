@@ -339,7 +339,7 @@ button, input, select, textarea {
 
 @media (min-width: 680px) {
   .filters-top {
-    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-columns: minmax(0, 260px);
   }
 }
 
