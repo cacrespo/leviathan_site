@@ -88,8 +88,23 @@
         </div>
 
         <div class="field">
-          <label for="prod-sizes">Talles (separados por coma)</label>
+          <label for="prod-sizes">Talles disponibles (separados por coma)</label>
           <input type="text" id="prod-sizes" name="sizes" class="input" value="6, 8, 10, 12, 14, 16">
+        </div>
+
+        <div class="field">
+          <label for="prod-size-chart">Tabla de talles de esta prenda (opcional)</label>
+          <textarea
+            id="prod-size-chart"
+            name="size_chart_text"
+            class="textarea"
+            rows="5"
+            placeholder="Talle | Pecho (cm) | Largo (cm)&#10;6 | 36 | 47&#10;8 | 39 | 51&#10;10 | 42 | 55"
+            style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.84rem;"
+          ></textarea>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem;">
+            Primera línea: encabezados separados por <code>|</code> o coma. Siguientes líneas: una por talle. Si la dejás vacía, la prenda no muestra el botón "Tabla de talles".
+          </div>
         </div>
 
         <div class="admin-grid-2">
@@ -234,11 +249,21 @@
     const form = document.getElementById("product-form");
     const heading = document.getElementById("form-heading");
 
+    function formatSizeChart(chart) {
+      if (!chart || !Array.isArray(chart.headers) || !Array.isArray(chart.rows)) return "";
+      const lines = [chart.headers.join(" | ")];
+      for (const row of chart.rows) {
+        lines.push(row.join(" | "));
+      }
+      return lines.join("\n");
+    }
+
     function resetForm() {
       form.reset();
       document.getElementById("prod-id").value = "";
       document.getElementById("prod-school").value = "General / Sin escudo";
       document.getElementById("prod-sizes").value = "6, 8, 10, 12, 14, 16";
+      document.getElementById("prod-size-chart").value = "";
       heading.textContent = "Nueva prenda";
     }
 
@@ -254,6 +279,7 @@
         document.getElementById("prod-usage").value = p.usage || "diario";
         document.getElementById("prod-price").value = p.price || 0;
         document.getElementById("prod-sizes").value = (p.sizes || []).join(", ");
+        document.getElementById("prod-size-chart").value = formatSizeChart(p.size_chart);
         document.getElementById("prod-availability").value = p.availability || "en_stock";
         document.getElementById("prod-fabric").value = p.fabric || "";
         document.getElementById("prod-badge").value = p.badge || "";

@@ -295,6 +295,51 @@
     });
   }
 
+  // Size chart modal (per garment)
+  const chartBackdrop = document.getElementById("size-chart-backdrop");
+  const chartClose = document.getElementById("close-size-chart");
+  const chartSubtitle = document.getElementById("size-chart-subtitle");
+  const chartTable = document.getElementById("size-chart-table");
+
+  function closeSizeChart() {
+    if (!chartBackdrop) return;
+    chartBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  document.querySelectorAll("[data-open-size-chart]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!chartBackdrop || !chartTable) return;
+      try {
+        const chart = JSON.parse(btn.dataset.sizeChart || "{}");
+        const headers = chart.headers || [];
+        const rows = chart.rows || [];
+        if (chartSubtitle) chartSubtitle.textContent = btn.dataset.productName || "";
+        const thead = `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+        const tbody = `<tbody>${rows
+          .map(
+            (r) =>
+              `<tr>${r
+                .map((cell, i) => `<td>${i === 0 ? `<strong>${escapeHtml(cell)}</strong>` : escapeHtml(cell)}</td>`)
+                .join("")}</tr>`
+          )
+          .join("")}</tbody>`;
+        chartTable.innerHTML = thead + tbody;
+        chartBackdrop.classList.add("open");
+        document.body.style.overflow = "hidden";
+      } catch {
+        // Ignore malformed chart payloads
+      }
+    });
+  });
+
+  if (chartClose) chartClose.addEventListener("click", closeSizeChart);
+  if (chartBackdrop) {
+    chartBackdrop.addEventListener("click", (e) => {
+      if (e.target === chartBackdrop) closeSizeChart();
+    });
+  }
+
   applyFilters();
   renderCart();
 })();

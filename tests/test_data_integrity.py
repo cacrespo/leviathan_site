@@ -17,6 +17,9 @@ def test_products_json_valid():
         assert p["category"]
         assert p["price"] >= 0
         assert isinstance(p["sizes"], list) and len(p["sizes"]) > 0
+        if p.get("size_chart"):
+            assert isinstance(p["size_chart"]["headers"], list)
+            assert isinstance(p["size_chart"]["rows"], list)
 
 
 def test_settings_json_valid():

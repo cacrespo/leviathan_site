@@ -376,6 +376,39 @@ def parse_sizes(raw: str) -> list[str]:
     return items or ["Único"]
 
 
+def parse_size_chart(raw: str) -> dict | None:
+    lines = [line.strip() for line in (raw or "").splitlines() if line.strip()]
+    if len(lines) < 2:
+        return None
+    sep = "|" if "|" in lines[0] else (";" if ";" in lines[0] else ",")
+    headers = [cell.strip() for cell in lines[0].split(sep) if cell.strip()]
+    if not headers:
+        return None
+    rows: list[list[str]] = []
+    for line in lines[1:]:
+        row_sep = "|" if "|" in line else sep
+        cells = [cell.strip() for cell in line.split(row_sep)]
+        if not any(cells):
+            continue
+        padded = cells[: len(headers)] + [""] * max(0, len(headers) - len(cells))
+        rows.append(padded)
+    if not rows:
+        return None
+    return {"headers": headers, "rows": rows}
+
+
+def format_size_chart(chart: dict | None) -> str:
+    if not chart or not chart.get("headers") or not chart.get("rows"):
+        return ""
+    lines = [" | ".join(str(c) for c in chart["headers"])]
+    for row in chart["rows"]:
+        lines.append(" | ".join(str(c) for c in row))
+    return "\n".join(lines)
+
+
+templates.env.filters["format_size_chart"] = format_size_chart
+
+
 @app.post("/admin/products/save")
 async def admin_save_product(
     request: Request,
@@ -386,6 +419,7 @@ async def admin_save_product(
     usage: str = Form("diario"),
     price: float = Form(...),
     sizes: str = Form("6, 8, 10, 12, 14, 16"),
+    size_chart_text: str = Form(""),
     availability: str = Form("en_stock"),
     badge: str = Form(""),
     fabric: str = Form(""),
@@ -440,6 +474,7 @@ async def admin_save_product(
         "usage": usage_clean,
         "price": max(0.0, float(price)),
         "sizes": parse_sizes(sizes),
+        "size_chart": parse_size_chart(size_chart_text),
         "availability": availability_clean,
         "badge": badge.strip(),
         "fabric": fabric.strip(),

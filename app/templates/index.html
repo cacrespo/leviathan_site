@@ -21,7 +21,6 @@
 
       <nav class="header-nav">
         <a href="#catalogo">Catálogo</a>
-        <a href="#talles">Guía de talles</a>
         <a href="#contacto">Contacto</a>
       </nav>
 
@@ -36,13 +35,10 @@
       <div class="container hero-grid">
         <div>
           <span class="eyebrow">Hurlingham · Indumentaria escolar</span>
-          <h1>Uniformes escolares hechos para durar todo el año.</h1>
-          <p>{{ settings.tagline }} Elegí el colegio, seleccioná tus talles y enviá tu pedido directo por WhatsApp.</p>
+          <h1>Uniformes hechos para durar todo el año.</h1>
+          <p>Elegí el colegio, seleccioná el talle y enviá tu pedido directo por WhatsApp.</p>
           <div class="hero-actions">
             <a href="#catalogo" class="btn btn-brand">Ver catálogo</a>
-            <a href="https://wa.me/{{ settings.phone_raw }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-              WhatsApp {{ settings.phone_display }}
-            </a>
           </div>
         </div>
 
@@ -154,8 +150,17 @@
               <div class="size-picker">
                 <div class="size-picker-label">
                   <span>Seleccioná talle</span>
-                  <span class="size-error">Elegí un talle</span>
+                  {% if product.size_chart and product.size_chart.headers and product.size_chart.rows %}
+                  <button
+                    type="button"
+                    class="size-chart-link"
+                    data-open-size-chart
+                    data-product-name="{{ product.name }}"
+                    data-size-chart='{{ product.size_chart|tojson }}'
+                  >Tabla de talles</button>
+                  {% endif %}
                 </div>
+                <span class="size-error" style="margin-bottom:0.35rem;">Elegí un talle antes de agregar</span>
                 <div class="size-grid">
                   {% for size in product.sizes or ['Único'] %}
                   <button type="button" class="size-btn" data-size="{{ size }}">{{ size }}</button>
@@ -178,39 +183,6 @@
           <div class="empty-state" id="empty-state" style="display:none;">
             No encontramos prendas con esos filtros. Probá cambiar de colegio o categoría.
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="talles" style="padding-top:0.5rem;">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2>Guía orientativa de talles</h2>
-            <p>Medidas aproximadas en centímetros. Si dudás entre dos talles, te asesoramos por WhatsApp.</p>
-          </div>
-        </div>
-
-        <div class="guide-card">
-          <table class="guide-table">
-            <thead>
-              <tr>
-                <th>Talle</th>
-                <th>Edad sugerida</th>
-                <th>Contorno pecho / tórax</th>
-                <th>Largo aprox. (chomba / buzo)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>6</strong></td><td>5 - 6 años</td><td>72 cm</td><td>47 cm</td></tr>
-              <tr><td><strong>8</strong></td><td>7 - 8 años</td><td>78 cm</td><td>51 cm</td></tr>
-              <tr><td><strong>10</strong></td><td>9 - 10 años</td><td>84 cm</td><td>55 cm</td></tr>
-              <tr><td><strong>12</strong></td><td>11 - 12 años</td><td>90 cm</td><td>59 cm</td></tr>
-              <tr><td><strong>14</strong></td><td>13 - 14 años</td><td>94 cm</td><td>63 cm</td></tr>
-              <tr><td><strong>16</strong></td><td>15 - 16 años</td><td>98 cm</td><td>66 cm</td></tr>
-              <tr><td><strong>S / M / L / XL</strong></td><td>Juvenil / Adulto</td><td>100 - 118 cm</td><td>68 - 76 cm</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -304,6 +276,23 @@
         <button type="button" class="btn btn-wa" id="send-wa-btn" style="width:100%;padding:0.8rem;">
           Enviar pedido por WhatsApp
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Size Chart Modal -->
+  <div class="backdrop" id="size-chart-backdrop" role="dialog" aria-modal="true" aria-labelledby="size-chart-title">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3 id="size-chart-title">Tabla de talles</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="close-size-chart">Cerrar</button>
+      </div>
+      <div class="drawer-body">
+        <p id="size-chart-subtitle" style="margin:0;color:var(--muted);font-size:0.88rem;"></p>
+        <div class="guide-card">
+          <table class="guide-table" id="size-chart-table"></table>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:0.82rem;">Las medidas son aproximadas en centímetros y pueden variar levemente según confección.</p>
       </div>
     </div>
   </div>

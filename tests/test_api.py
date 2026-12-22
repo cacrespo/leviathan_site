@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, parse_size_chart
 
 client = TestClient(app)
 
@@ -9,7 +9,23 @@ def test_home_ok():
     res = client.get("/")
     assert res.status_code == 200
     assert "Leviathán" in res.text
+    assert "Uniformes hechos para durar todo el año." in res.text
+    assert (
+        "Elegí el colegio, seleccioná el talle y enviá tu pedido directo por WhatsApp." in res.text
+    )
+    assert "Tabla de talles" in res.text
     assert "011 5037-2248" in res.text
+    assert "WhatsApp 011 5037-2248" not in res.text
+
+
+def test_parse_size_chart():
+    chart = parse_size_chart("Talle | Pecho (cm) | Largo (cm)\n6 | 36 | 47\n8 | 39 | 51")
+    assert chart == {
+        "headers": ["Talle", "Pecho (cm)", "Largo (cm)"],
+        "rows": [["6", "36", "47"], ["8", "39", "51"]],
+    }
+    assert parse_size_chart("") is None
+    assert parse_size_chart("Solo encabezado") is None
 
 
 def test_health_ok():
